@@ -720,13 +720,6 @@ const Catalog = () => {
           </div>
         </div>
       </section>
-
-        {/* Image Viewer Modal */}
-        <ImageViewer isOpen={imageViewerOpen} onClose={() => setImageViewerOpen(false)} currentItem={currentImageItem} items={filteredItems} onPrevious={handlePreviousImage} onNext={handleNextImage} />
-        
-        {/* Order Dialog */}
-        <OrderDialog isOpen={orderDialogOpen} onClose={() => setOrderDialogOpen(false)} item={currentOrderItem} />
-
     </div>;
 };
 export default Catalog;
