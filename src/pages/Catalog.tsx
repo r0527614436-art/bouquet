@@ -301,12 +301,22 @@ const Catalog = () => {
       description: `${item.title} נוסף לסל המוצרים`
     });
   };
-  const handleImageClick = (item: CatalogItem) => {
+  // The dialogs have no Radix trigger, so remember which button opened them
+  // and return keyboard focus to it when they close.
+  const imageTriggerRef = useRef<HTMLElement | null>(null);
+  const orderTriggerRef = useRef<HTMLElement | null>(null);
+  const restoreFocus = (ref: React.MutableRefObject<HTMLElement | null>) => {
+    const el = ref.current;
+    if (el && el.isConnected) setTimeout(() => el.focus({ preventScroll: true }), 0);
+  };
+  const handleImageClick = (item: CatalogItem, e?: React.MouseEvent<HTMLElement>) => {
+    if (e) imageTriggerRef.current = e.currentTarget;
     setCurrentImageItem(item);
     setImageViewerOpen(true);
   };
-  const handleOrderClick = (item: CatalogItem, e: React.MouseEvent) => {
+  const handleOrderClick = (item: CatalogItem, e: React.MouseEvent<HTMLElement>) => {
     e.stopPropagation(); // Prevent opening image viewer
+    orderTriggerRef.current = e.currentTarget;
     setCurrentOrderItem(item);
     setOrderDialogOpen(true);
     // Trigger the popup configured for the quick-order page, if any
@@ -511,28 +521,33 @@ const Catalog = () => {
                 return <div key={item.id} className="group relative bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-all duration-300 hover:scale-105 cursor-pointer" style={{
                   width: '350px',
                   height: '350px'
-                }} onClick={() => handleImageClick(item)}>
+                }}>
                             <div className="w-full h-full overflow-hidden relative">
-                              <img src={item.image_url} alt={item.title} loading="lazy" decoding="async" className="w-full h-full object-cover transition-opacity duration-300" onLoad={(e) => e.currentTarget.style.opacity = '1'} style={{ opacity: 0 }} />
+                              <button type="button" onClick={e => handleImageClick(item, e)} aria-label={item.title ? `הגדלת תמונה, דגם ${item.title}` : 'הגדלת תמונה'} className="peer block w-full h-full p-0 m-0 border-0 bg-transparent text-start cursor-pointer focus:outline-none">
+                              <img src={item.image_url} alt="" loading="lazy" decoding="async" className="block w-full h-full object-cover transition-opacity duration-300" onLoad={(e) => e.currentTarget.style.opacity = '1'} style={{ opacity: 0 }} />
                               
                                {/* Model name overlay - always visible */}
-                              <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-transparent">
-                                {item.title && <div className="p-4">
-                                    <p className="text-white text-base font-synopsis font-light">דגם {item.title}</p>
-                                  </div>}
-                              </div>
+                              <span className="block absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-transparent">
+                                {item.title && <span className="block p-4">
+                                    <span className="block text-white text-base font-synopsis font-light">דגם {item.title}</span>
+                                  </span>}
+                              </span>
+                              </button>
                               
                                {/* Bottom overlay with price and button */}
-                              {category.allow_cart && <div onClick={e => handleOrderClick(item, e)} className="absolute bottom-0 left-0 right-0 text-white flex items-center px-4 py-2 cursor-pointer bg-[#314020] hover:bg-[#4a6b4a] transition-colors duration-300">
+                              {category.allow_cart && <button type="button" onClick={e => handleOrderClick(item, e)} className="absolute bottom-0 left-0 right-0 text-white flex items-center px-4 py-2 cursor-pointer bg-[#314020] hover:bg-[#4a6b4a] transition-colors duration-300 w-full m-0 border-0 focus:outline-none focus-visible:shadow-[inset_0_0_0_3px_#ffffff]">
                                   {item.price && <>
                                       <span className="text-xl font-ploni-aaa font-bold">{item.price} ש״ח</span>
-                                      <div className="h-6 w-px bg-white/40 mx-3"></div>
+                                      <span aria-hidden="true" className="block h-6 w-px bg-white/40 mx-3"></span>
                                     </>}
-                                  <div className="flex items-center gap-3 mr-auto">
+                                  <span className="flex items-center gap-3 mr-auto">
                                     <span className="text-xl font-synopsis font-medium">להזמנה מהירה</span>
+                                    {item.title && <span className="sr-only">דגם {item.title}</span>}
                                     <img src={arrowSimple} alt="" className="h-7 w-7" />
-                                  </div>
-                                </div>}
+                                  </span>
+                                </button>}
+                                {/* Keyboard focus indicator for the enlarge-image button */}
+                                <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-lg opacity-0 peer-focus-visible:opacity-100 shadow-[inset_0_0_0_3px_#314020,inset_0_0_0_6px_#ffffff]"></span>
                             </div>
                           </div>;
               })}
@@ -547,28 +562,33 @@ const Catalog = () => {
                 return <div key={item.id} className="group relative bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-all duration-300 hover:scale-105 cursor-pointer" style={{
                   width: '350px',
                   height: '350px'
-                }} onClick={() => handleImageClick(item)}>
+                }}>
                             <div className="w-full h-full overflow-hidden relative">
-                              <img src={item.image_url} alt={item.title} loading="lazy" decoding="async" className="w-full h-full object-cover transition-opacity duration-300" onLoad={(e) => e.currentTarget.style.opacity = '1'} style={{ opacity: 0 }} />
+                              <button type="button" onClick={e => handleImageClick(item, e)} aria-label={item.title ? `הגדלת תמונה, דגם ${item.title}` : 'הגדלת תמונה'} className="peer block w-full h-full p-0 m-0 border-0 bg-transparent text-start cursor-pointer focus:outline-none">
+                              <img src={item.image_url} alt="" loading="lazy" decoding="async" className="block w-full h-full object-cover transition-opacity duration-300" onLoad={(e) => e.currentTarget.style.opacity = '1'} style={{ opacity: 0 }} />
                               
                               {/* Model name overlay - always visible */}
-                              <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-transparent">
-                                {item.title && <div className="p-4">
-                                    <p className="text-white text-base font-synopsis font-light">דגם {item.title}</p>
-                                  </div>}
-                              </div>
+                              <span className="block absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-transparent">
+                                {item.title && <span className="block p-4">
+                                    <span className="block text-white text-base font-synopsis font-light">דגם {item.title}</span>
+                                  </span>}
+                              </span>
+                              </button>
                               
                                {/* Bottom overlay with price and button */}
-                              {selectedCategoryData?.allow_cart && <div onClick={e => handleOrderClick(item, e)} className="absolute bottom-0 left-0 right-0 bg-[#314020] text-white flex items-center px-4 py-2 cursor-pointer hover:bg-[#4a6b4a] transition-colors duration-300">
+                              {selectedCategoryData?.allow_cart && <button type="button" onClick={e => handleOrderClick(item, e)} className="absolute bottom-0 left-0 right-0 bg-[#314020] text-white flex items-center px-4 py-2 cursor-pointer hover:bg-[#4a6b4a] transition-colors duration-300 w-full m-0 border-0 focus:outline-none focus-visible:shadow-[inset_0_0_0_3px_#ffffff]">
                                   {item.price && <>
                                       <span className="text-xl font-ploni-aaa font-bold">{item.price} ש״ח</span>
-                                      <div className="h-6 w-px bg-white/40 mx-3"></div>
+                                      <span aria-hidden="true" className="block h-6 w-px bg-white/40 mx-3"></span>
                                     </>}
-                                  <div className="flex items-center gap-3 mr-auto">
+                                  <span className="flex items-center gap-3 mr-auto">
                                     <span className="text-xl font-synopsis font-medium">להזמנה מהירה</span>
+                                    {item.title && <span className="sr-only">דגם {item.title}</span>}
                                     <img src={arrowSimple} alt="" className="h-7 w-7" />
-                                  </div>
-                                </div>}
+                                  </span>
+                                </button>}
+                                {/* Keyboard focus indicator for the enlarge-image button */}
+                                <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-lg opacity-0 peer-focus-visible:opacity-100 shadow-[inset_0_0_0_3px_#314020,inset_0_0_0_6px_#ffffff]"></span>
                             </div>
                           </div>;
               })}
@@ -582,14 +602,15 @@ const Catalog = () => {
           </div>}
 
         {/* Image Viewer Modal */}
-        <ImageViewer isOpen={imageViewerOpen} onClose={() => setImageViewerOpen(false)} currentItem={currentImageItem} items={filteredItems} onPrevious={handlePreviousImage} onNext={handleNextImage} allowCart={currentImageItem ? getCategoryByItem(currentImageItem)?.allow_cart || false : false} onOrderClick={item => {
+        <ImageViewer isOpen={imageViewerOpen} onClose={() => { setImageViewerOpen(false); restoreFocus(imageTriggerRef); }} currentItem={currentImageItem} items={filteredItems} onPrevious={handlePreviousImage} onNext={handleNextImage} allowCart={currentImageItem ? getCategoryByItem(currentImageItem)?.allow_cart || false : false} onOrderClick={item => {
+        orderTriggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         setCurrentOrderItem(item);
         setOrderDialogOpen(true);
         window.dispatchEvent(new CustomEvent('site-popup:show', { detail: '/order' }));
       }} />
         
         {/* Order Dialog */}
-        <OrderDialog isOpen={orderDialogOpen} onClose={() => setOrderDialogOpen(false)} item={currentOrderItem} />
+        <OrderDialog isOpen={orderDialogOpen} onClose={() => { setOrderDialogOpen(false); restoreFocus(orderTriggerRef); }} item={currentOrderItem} />
       </div>
 
       {/* Contact Section */}

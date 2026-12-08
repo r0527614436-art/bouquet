@@ -186,21 +186,23 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
 
           {/* Green order bar - always visible on mobile when allowCart is true */}
           {allowCart && scale <= 1 && (
-            <div 
+            <button
+              type="button"
               onClick={() => onOrderClick?.(currentItem)}
-              className="md:hidden absolute bottom-0 left-0 right-0 bg-[#314020] text-white flex items-center px-4 py-3 cursor-pointer active:bg-[#4a6b4a] z-20"
+              className="md:hidden absolute bottom-0 left-0 right-0 w-full m-0 border-0 bg-[#314020] text-white flex items-center px-4 py-3 cursor-pointer active:bg-[#4a6b4a] z-20 focus:outline-none focus-visible:shadow-[inset_0_0_0_3px_#ffffff]"
             >
               {currentItem.price && (
                 <>
                   <span className="text-xl font-ploni-aaa font-bold">{currentItem.price} ש״ח</span>
-                  <div className="h-6 w-px bg-white/40 mx-3"></div>
+                  <span aria-hidden="true" className="block h-6 w-px bg-white/40 mx-3"></span>
                 </>
               )}
-              <div className="flex items-center gap-3 mr-auto">
+              <span className="flex items-center gap-3 mr-auto">
                 <span className="text-xl font-synopsis font-medium">להזמנה מהירה</span>
+                {currentItem.title && <span className="sr-only">דגם {currentItem.title}</span>}
                 <img src={arrowSimple} alt="" className="h-7 w-7" />
-              </div>
-            </div>
+              </span>
+            </button>
           )}
         </div>
       </DialogContent>
