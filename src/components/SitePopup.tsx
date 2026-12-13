@@ -1,7 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, Link } from 'react-router-dom';
 import { X } from 'lucide-react';
+import { FocusScope } from '@radix-ui/react-focus-scope';
+import { DismissableLayer } from '@radix-ui/react-dismissable-layer';
+import { hideOthers } from 'aria-hidden';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import arrowCircleGreen from '@/assets/arrow-circle-new.png';
@@ -24,6 +27,16 @@ const SitePopup: React.FC = () => {
   const [virtualPath, setVirtualPath] = useState<string | null>(null);
   // Popups the user already dismissed on the current route
   const [dismissedIds, setDismissedIds] = useState<string[]>([]);
+  const [rootEl, setRootEl] = useState<HTMLDivElement | null>(null);
+  const titleId = useId();
+  const bodyId = useId();
+
+  // While the popup is open it is the only active window for assistive tech:
+  // hide everything else (including a quick-order dialog underneath) and restore on close.
+  useEffect(() => {
+    if (!rootEl) return;
+    return hideOthers(rootEl);
+  }, [rootEl]);
 
   const { data: popups = [] } = useQuery({
     queryKey: ['popups-public'],
@@ -115,14 +128,28 @@ const SitePopup: React.FC = () => {
     </>
   );
 
+  // FocusScope traps Tab inside the popup, pauses the focus trap of any dialog underneath
+  // and returns focus to where it was on close. DismissableLayer makes the popup the top
+  // layer, so Escape closes only the popup and not the dialog underneath.
   return createPortal(
+    <FocusScope asChild trapped loop>
+    <DismissableLayer
+      asChild
+      onEscapeKeyDown={(event) => {
+        event.preventDefault();
+        handleDismiss();
+      }}
+    >
     <div
+      ref={setRootEl}
       data-site-popup-root="true"
-      className="fixed inset-0 flex items-center justify-center p-4 pointer-events-auto"
+      className="fixed inset-0 flex items-center justify-center p-4 pointer-events-auto outline-none"
       style={{ zIndex: 100000, pointerEvents: 'auto' }}
       role="dialog"
-      aria-modal="false"
-      aria-label={popup.title || 'הודעה'}
+      aria-modal="true"
+      aria-labelledby={popup.title ? titleId : undefined}
+      aria-label={popup.title ? undefined : 'הודעה'}
+      aria-describedby={popup.body_text ? bodyId : undefined}
       onPointerDown={(event) => event.stopPropagation()}
       onClick={(event) => event.stopPropagation()}
     >
@@ -162,6 +189,7 @@ const SitePopup: React.FC = () => {
 
             {popup.title && (
               <h2
+                id={titleId}
                 className="font-synopsis text-3xl md:text-5xl font-bold mb-6 md:mb-8"
                 style={{ color: '#314020' }}
               >
@@ -171,6 +199,7 @@ const SitePopup: React.FC = () => {
 
             {popup.body_text && (
               <div
+                id={bodyId}
                 className="font-ploni-aaa font-regular text-base md:text-xl leading-relaxed max-w-[650px] mb-8 md:mb-10 whitespace-pre-line"
                 style={{ color: '#314020' }}
               >
@@ -213,7 +242,9 @@ const SitePopup: React.FC = () => {
           </div>
         </div>
       </div>
-    </div>,
+    </div>
+    </DismissableLayer>
+    </FocusScope>,
     document.body,
   );
 };
