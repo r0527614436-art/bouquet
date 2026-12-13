@@ -1,7 +1,6 @@
 import React, { useState, useRef, useCallback } from 'react';
-import { X } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import arrowSimple from '@/assets/arrow-simple.webp';
 
@@ -40,6 +39,8 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
   const lastDistance = useRef<number | null>(null);
   const lastPosition = useRef({ x: 0, y: 0 });
   const isDragging = useRef(false);
+  // Announced to screen readers when there is no further image in that direction.
+  const [edgeNotice, setEdgeNotice] = useState('');
 
   if (!currentItem) return null;
 
@@ -47,11 +48,32 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
   const isFirst = currentIndex === 0;
   const isLast = currentIndex === items.length - 1;
   
+  // RTL order: the next image is to the left, the previous one to the right.
+  const goNext = () => {
+    if (isLast) {
+      setEdgeNotice('זו התמונה האחרונה, אין תמונה נוספת');
+      return;
+    }
+    setEdgeNotice('');
+    resetZoom();
+    onNext();
+  };
+
+  const goPrevious = () => {
+    if (isFirst) {
+      setEdgeNotice('זו התמונה הראשונה, אין תמונה קודמת');
+      return;
+    }
+    setEdgeNotice('');
+    resetZoom();
+    onPrevious();
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowLeft' && !isLast) {
-      onNext();
-    } else if (e.key === 'ArrowRight' && !isFirst) {
-      onPrevious();
+    if (e.key === 'ArrowLeft') {
+      goNext();
+    } else if (e.key === 'ArrowRight') {
+      goPrevious();
     } else if (e.key === 'Escape') {
       resetZoom();
       onClose();
@@ -73,6 +95,7 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
   };
 
   const handleClose = () => {
+    setEdgeNotice('');
     resetZoom();
     onClose();
   };
@@ -124,6 +147,9 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
     }
   };
 
+  const controlClass =
+    'flex h-10 w-10 items-center justify-center rounded-full border-0 p-0 bg-[#F5F0E8]/80 text-[#314020] transition-colors hover:bg-[#F5F0E8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#314020] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
+
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent 
@@ -136,15 +162,43 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
         </VisuallyHidden>
         
         <div className="relative">
-          {/* Custom close button - Green without border */}
-          <Button
-            variant="ghost"
-            size="sm"
+          {/* Close button - inside the frame so the dialog's overflow-hidden never clips it */}
+          <button
+            type="button"
             onClick={handleClose}
-            className="absolute -top-10 -right-2 z-20 text-[#3d5a3d] hover:text-[#2d4a2d] hover:bg-transparent p-1 transition-colors"
+            aria-label="סגירת תמונה מוגדלת"
+            className={`absolute top-3 right-3 z-30 ${controlClass}`}
           >
-            <X className="h-7 w-7" />
-          </Button>
+            <X aria-hidden="true" className="h-6 w-6" />
+          </button>
+
+          {/* Previous / next - kept focusable at the ends so keyboard focus is never lost */}
+          {items.length > 1 && scale <= 1 && (
+            <>
+              <button
+                type="button"
+                onClick={goPrevious}
+                aria-label="התמונה הקודמת"
+                aria-disabled={isFirst}
+                className={`absolute top-1/2 -translate-y-1/2 right-3 z-20 ${controlClass} ${isFirst ? 'opacity-40 cursor-default' : ''}`}
+              >
+                <ChevronRight aria-hidden="true" className="h-6 w-6" />
+              </button>
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label="התמונה הבאה"
+                aria-disabled={isLast}
+                className={`absolute top-1/2 -translate-y-1/2 left-3 z-20 ${controlClass} ${isLast ? 'opacity-40 cursor-default' : ''}`}
+              >
+                <ChevronLeft aria-hidden="true" className="h-6 w-6" />
+              </button>
+            </>
+          )}
+
+          <p className="sr-only" aria-live="polite" aria-atomic="true">
+            {edgeNotice || `${currentItem.title ? `דגם ${currentItem.title}, ` : ''}תמונה ${currentIndex + 1} מתוך ${items.length}`}
+          </p>
 
           {/* Model number - Top left overlay on image */}
           {currentItem.title && scale <= 1 && (
