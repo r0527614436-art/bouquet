@@ -51,28 +51,39 @@ const PasswordDialog = ({ showPasswordDialog, setShowPasswordDialog }: PasswordD
     setIsLoading(true);
     
     try {
-      const { data, error } = await supabase.functions.invoke('update-admin-password', {
-        body: { currentPassword, newPassword }
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError || !user?.email) {
+        throw new Error('לא נמצא משתמש מחובר');
+      }
+
+      const { error: verifyError } = await supabase.auth.signInWithPassword({
+        email: user.email,
+        password: currentPassword,
       });
 
-      if (error) throw error;
-
-      if (data?.success) {
-        toast({
-          title: "הצלחה",
-          description: "הסיסמה שונתה בהצלחה"
-        });
-        setShowPasswordDialog(false);
-        setCurrentPassword('');
-        setNewPassword('');
-        setConfirmPassword('');
-      } else {
+      if (verifyError) {
         toast({
           title: "שגיאה",
-          description: data?.error || "אירעה שגיאה בשינוי הסיסמה",
+          description: "הסיסמה הנוכחית שגויה",
           variant: "destructive"
         });
+        return;
       }
+
+      const { error: updateError } = await supabase.auth.updateUser({
+        password: newPassword,
+      });
+
+      if (updateError) throw updateError;
+
+      toast({
+        title: "הצלחה",
+        description: "הסיסמה שונתה בהצלחה"
+      });
+      setShowPasswordDialog(false);
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
     } catch (error) {
       console.error('Password update error:', error);
       toast({

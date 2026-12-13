@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, FolderTree, Download, Package, MessageSquareQuote, MessageCircle, Images } from 'lucide-react';
+import { ArrowRight, FolderTree, Download, Package, MessageSquareQuote, MessageCircle, Images, LogOut, Loader2 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -36,7 +36,9 @@ interface Item {
 }
 
 const Admin = () => {
+  const [sessionUserId, setSessionUserId] = useState<string | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [showPasswordDialog, setShowPasswordDialog] = useState(false);
   
   // Auto-generate PDF when admin panel is accessed
@@ -45,11 +47,55 @@ const Admin = () => {
   const [activeSection, setActiveSection] = useState<string>('categories');
 
   useEffect(() => {
-    const auth = sessionStorage.getItem('admin_auth');
-    if (auth === 'authenticated') {
-      setIsAuthenticated(true);
-    }
+    sessionStorage.removeItem('admin_auth');
+    let active = true;
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      setSessionUserId(session?.user?.id ?? null);
+      if (!session?.user) {
+        setIsAuthenticated(false);
+        setIsCheckingAuth(false);
+      }
+    });
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!active) return;
+      const uid = session?.user?.id ?? null;
+      setSessionUserId(uid);
+      if (!uid) {
+        setIsAuthenticated(false);
+        setIsCheckingAuth(false);
+      }
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   }, []);
+
+  useEffect(() => {
+    if (!sessionUserId) return;
+    let cancelled = false;
+    setIsCheckingAuth(true);
+    supabase
+      .rpc('has_role', { _user_id: sessionUserId, _role: 'admin' })
+      .then(({ data, error }) => {
+        if (cancelled) return;
+        setIsAuthenticated(!error && Boolean(data));
+        setIsCheckingAuth(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionUserId]);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    setIsAuthenticated(false);
+    setSessionUserId(null);
+  };
 
   const { data: categories = [], refetch: refetchCategories } = useQuery({
     queryKey: ['admin-categories'],
@@ -82,6 +128,14 @@ const Admin = () => {
     },
     enabled: isAuthenticated
   });
+
+  if (isCheckingAuth) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-pink-50 to-white flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-pink-600" />
+      </div>
+    );
+  }
 
   if (!isAuthenticated) {
     return <AdminAuth onLogin={() => setIsAuthenticated(true)} />;
@@ -156,6 +210,14 @@ const Admin = () => {
                 className="border-pink-600 text-pink-600 hover:bg-pink-50"
               >
                 שנה סיסמה
+              </Button>
+              <Button
+                onClick={handleLogout}
+                variant="outline"
+                className="border-pink-600 text-pink-600 hover:bg-pink-50"
+              >
+                <LogOut className="h-4 w-4 ml-2" />
+                התנתקות
               </Button>
             </div>
           </div>
