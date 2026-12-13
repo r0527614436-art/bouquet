@@ -274,3 +274,10 @@ All colors MUST be HSL.
     @apply max-w-full;
   }
 }
+/* The TabNav accessibility widget stays clickable while a modal dialog disables
+   pointer events on the rest of the page (see src/lib/accessibilityWidget.ts). */
+button-expand-panel-element,
+container-element,
+#accessibility-menu-tabs {
+  pointer-events: auto;
+}

@@ -80,8 +80,10 @@ const SideNavigation = () => {
         </div>
       </div>
 
+      {/* While a modal dialog locks the page (body[data-scroll-locked]) the floating
+          buttons drop below the dialog layer (z-50) so they never cover its content. */}
       {/* Mobile Navigation - Hamburger Only - Hidden when menu is open */}
-      <div className={`md:hidden fixed top-4 right-4 z-[100] ${isMenuOpen ? 'hidden' : ''}`}>
+      <div className={`md:hidden fixed top-4 right-4 z-[100] [body[data-scroll-locked]_&]:z-40 ${isMenuOpen ? 'hidden' : ''}`}>
         <button
           onClick={() => setIsMenuOpen(!isMenuOpen)}
           className="w-12 h-12 flex items-center justify-center"
@@ -148,7 +150,7 @@ const SideNavigation = () => {
 
       {/* WhatsApp Button - Hidden when mobile menu is open */}
       <div 
-        className={`fixed bottom-8 z-[60] transition-all duration-300 ease-in-out ${
+        className={`fixed bottom-8 z-[60] [body[data-scroll-locked]_&]:z-40 [body[data-scroll-locked]_&]:transition-none transition-all duration-300 ease-in-out ${
           isMenuOpen ? 'hidden md:block md:right-72' : 'right-4 md:right-12'
         }`}
       >
