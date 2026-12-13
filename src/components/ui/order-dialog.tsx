@@ -155,7 +155,7 @@ export const OrderDialog: React.FC<OrderDialogProps> = ({ isOpen, onClose, item 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent
-        className="w-[95vw] max-w-5xl p-0 overflow-hidden border-[3px] border-[#314020] rounded-2xl md:max-h-[98vh] md:overflow-visible max-h-[90vh] overflow-y-auto"
+        className="w-[95vw] max-w-5xl p-0 flex flex-col overflow-hidden border-[3px] border-[#314020] rounded-2xl md:max-h-[98dvh] max-h-[90dvh]"
         style={{ backgroundColor: '#F5F0E8' }}
         onPointerDownOutside={(event) => {
           if (isSitePopupInteraction(event.detail.originalEvent)) event.preventDefault();
@@ -169,7 +169,7 @@ export const OrderDialog: React.FC<OrderDialogProps> = ({ isOpen, onClose, item 
           <DialogDescription>מלא את הפרטים להשלמת ההזמנה</DialogDescription>
         </VisuallyHidden>
         
-        <form onSubmit={handleSubmit} className="relative p-6 md:p-8 flex flex-col">
+        <form onSubmit={handleSubmit} className="relative p-6 md:p-8 flex flex-col min-h-0 overflow-y-auto overscroll-contain">
           {/* Category Title */}
           {category && (
             <h2 className="text-3xl md:text-4xl lg:text-5xl font-synopsis font-bold text-center text-[#314020] mb-6 md:mb-8">
