@@ -1,9 +1,27 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { FocusScope } from '@radix-ui/react-focus-scope';
+import { DismissableLayer } from '@radix-ui/react-dismissable-layer';
+import { hideOthers } from 'aria-hidden';
+import { useIsMobile } from '@/hooks/use-mobile';
+
+const MOBILE_MENU_ID = 'mobile-navigation-menu';
 
 const SideNavigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const navigate = useNavigate();
+  const location = useLocation();
+  const isMobile = useIsMobile();
+  const isMobileMenuOpen = isMenuOpen && isMobile;
+  const [mobileMenuEl, setMobileMenuEl] = useState<HTMLDivElement | null>(null);
+  // Set when a menu link leads to another page: focus then moves on with the new page
+  // instead of returning to the hamburger button.
+  const navigatingRef = useRef(false);
+
+  // While the mobile menu is open it is the only active window for assistive tech.
+  useEffect(() => {
+    if (!mobileMenuEl) return;
+    return hideOthers(mobileMenuEl);
+  }, [mobileMenuEl]);
 
   return (
     <>
@@ -88,6 +106,8 @@ const SideNavigation = () => {
           onClick={() => setIsMenuOpen(!isMenuOpen)}
           className="w-12 h-12 flex items-center justify-center"
           aria-label="תפריט"
+          aria-expanded={isMobileMenuOpen}
+          aria-controls={MOBILE_MENU_ID}
         >
           <div className="flex flex-col gap-1.5 relative w-6 h-5">
             <div className={`absolute w-6 h-0.5 bg-[#314020] transition-all duration-300 ${
@@ -104,8 +124,33 @@ const SideNavigation = () => {
       </div>
 
       {/* Mobile Menu Overlay - Full screen, no WhatsApp, dots between items */}
-      {isMenuOpen && (
-        <div className="md:hidden fixed inset-0 bg-[#11150d] z-[90] flex flex-col items-center justify-center">
+      {/* FocusScope keeps Tab inside the menu and returns focus to the hamburger on close;
+          DismissableLayer closes it with Escape (only when it is the top layer). */}
+      {isMobileMenuOpen && (
+        <FocusScope
+          asChild
+          trapped
+          loop
+          onUnmountAutoFocus={(event) => {
+            if (navigatingRef.current) event.preventDefault();
+            navigatingRef.current = false;
+          }}
+        >
+        <DismissableLayer
+          asChild
+          onEscapeKeyDown={(event) => {
+            event.preventDefault();
+            setIsMenuOpen(false);
+          }}
+        >
+        <div
+          ref={setMobileMenuEl}
+          id={MOBILE_MENU_ID}
+          role="dialog"
+          aria-modal="true"
+          aria-label="תפריט ניווט"
+          className="md:hidden fixed inset-0 bg-[#11150d] z-[90] flex flex-col items-center justify-center outline-none"
+        >
           {/* X button at top right */}
           <button
             onClick={() => setIsMenuOpen(false)}
@@ -130,6 +175,7 @@ const SideNavigation = () => {
                   to={item.href}
                   className="cursor-pointer py-4"
                   onClick={() => {
+                    navigatingRef.current = item.href !== location.pathname;
                     setIsMenuOpen(false);
                     setTimeout(() => window.scrollTo({ top: 0, behavior: 'instant' }), 0);
                   }}
@@ -146,6 +192,8 @@ const SideNavigation = () => {
             ))}
           </nav>
         </div>
+        </DismissableLayer>
+        </FocusScope>
       )}
 
       {/* WhatsApp Button - Hidden when mobile menu is open */}

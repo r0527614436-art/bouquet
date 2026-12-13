@@ -10,6 +10,7 @@ import { GalleryCarousel } from '@/components/GalleryCarousel';
 import Testimonials from '@/components/Testimonials';
 import LoadingScreen from '@/components/LoadingScreen';
 import CatalogNotReadyPopup from '@/components/CatalogNotReadyPopup';
+import CancelTransactionDialog from '@/components/CancelTransactionDialog';
 import wazeIcon from '@/assets/waze-icon.png';
 import downloadCatalogBtn from '@/assets/download-catalog-btn.webp';
 import downloadArrow from '@/assets/download-arrow.png';
@@ -979,25 +980,7 @@ const Index = () => {
               <Link to="/accessibility" className="text-white/60 text-sm hover:text-white transition-colors">
                 הצהרת נגישות
               </Link>
-              <button onClick={() => {
-                  const modal = document.createElement('div');
-                  modal.innerHTML = `
-                    <div style="position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;display:flex;align-items:center;justify-content:center;" onclick="this.remove()">
-                      <div style="background:#F8FBF4;padding:32px;border-radius:16px;max-width:400px;text-align:center;direction:rtl;" onclick="event.stopPropagation()">
-                        <h3 style="font-size:24px;font-weight:bold;color:#314020;margin-bottom:16px;">ביטול עסקה</h3>
-                        <p style="color:#314020;margin-bottom:24px;">לביטול עסקה ניתן לפנות אלינו:</p>
-                        <div style="display:flex;flex-direction:column;gap:12px;">
-                          <a href="tel:0527614436" style="background:#314020;color:white;padding:12px 24px;border-radius:999px;text-decoration:none;">📞 טלפון: 052-7614436</a>
-                          <a href="https://wa.me/972527614436" target="_blank" style="background:#25D366;color:white;padding:12px 24px;border-radius:999px;text-decoration:none;">💬 וואצאפ</a>
-                        </div>
-                        <button onclick="this.closest('[style*=position]').remove()" style="margin-top:16px;color:#314020;background:transparent;border:none;cursor:pointer;">סגור</button>
-                      </div>
-                    </div>
-                  `;
-                  document.body.appendChild(modal.firstElementChild!);
-                }} className="text-white/60 text-sm hover:text-white transition-colors">
-                ביטול עסקה
-              </button>
+              <CancelTransactionDialog triggerClassName="text-white/60 text-sm hover:text-white transition-colors" />
             </div>
             <p className="text-white/60 text-sm">
               <span className="font-bold">בניה</span> <a href="https://jobclic.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">AD אתרים</a>
