@@ -668,7 +668,7 @@ const Catalog = () => {
                   <input id="name" type="text" value={contactForm.name} onChange={e => setContactForm({
                   ...contactForm,
                   name: e.target.value
-                })} className="w-full bg-transparent border-0 border-b-2 border-[#314020] text-right px-0 py-1 focus:outline-none focus:border-[#314020] focus:ring-0 font-ploni-aaa font-light text-[#314020]" required />
+                })} className="w-full bg-transparent border-0 border-b-2 border-[#314020] text-right px-0 py-1 site-focus focus:border-[#314020] font-ploni-aaa font-light text-[#314020]" required />
                 </div>
 
                 <div className="space-y-1 text-right">
@@ -678,7 +678,7 @@ const Catalog = () => {
                   <input id="phone" type="tel" value={contactForm.phone} onChange={e => setContactForm({
                   ...contactForm,
                   phone: e.target.value
-                })} className="w-full bg-transparent border-0 border-b-2 border-[#314020] text-right px-0 py-1 focus:outline-none focus:border-[#314020] focus:ring-0 font-ploni-aaa font-light text-[#314020]" required />
+                })} className="w-full bg-transparent border-0 border-b-2 border-[#314020] text-right px-0 py-1 site-focus focus:border-[#314020] font-ploni-aaa font-light text-[#314020]" required />
                 </div>
 
                 <div className="space-y-1 text-right">
@@ -688,7 +688,7 @@ const Catalog = () => {
                   <input id="email" type="email" value={contactForm.email} onChange={e => setContactForm({
                   ...contactForm,
                   email: e.target.value
-                })} className="w-full bg-transparent border-0 border-b-2 border-[#314020] text-right px-0 py-1 focus:outline-none focus:border-[#314020] focus:ring-0 font-ploni-aaa font-light text-[#314020]" required />
+                })} className="w-full bg-transparent border-0 border-b-2 border-[#314020] text-right px-0 py-1 site-focus focus:border-[#314020] font-ploni-aaa font-light text-[#314020]" required />
                 </div>
 
                 <div className="space-y-1 text-right">
@@ -698,7 +698,7 @@ const Catalog = () => {
                   <textarea id="message" value={contactForm.message} onChange={e => setContactForm({
                   ...contactForm,
                   message: e.target.value
-                })} className="w-full bg-transparent border-0 border-b-2 border-[#314020] text-right px-0 py-1 focus:outline-none focus:border-[#314020] focus:ring-0 font-ploni-aaa font-light min-h-[60px] resize-none text-[#314020]" required />
+                })} className="w-full bg-transparent border-0 border-b-2 border-[#314020] text-right px-0 py-1 site-focus focus:border-[#314020] font-ploni-aaa font-light min-h-[60px] resize-none text-[#314020]" required />
                 </div>
 
                 <div className="flex items-start gap-3 mt-4">
@@ -712,7 +712,7 @@ const Catalog = () => {
                     />
                     <label
                       htmlFor="privacy-checkbox-catalog"
-                      className="flex h-4 w-4 cursor-pointer items-center justify-center rounded border-2 border-[#314020] bg-transparent transition-all duration-200 peer-checked:border-[#314020]"
+                      className="flex h-4 w-4 cursor-pointer items-center justify-center site-focus-peer rounded border-2 border-[#314020] bg-transparent transition-all duration-200 peer-checked:border-[#314020]"
                     >
                       <svg
                         className="h-10 w-10 text-[#314020] transition-transform duration-200 mt-0.5 ml-0.5"

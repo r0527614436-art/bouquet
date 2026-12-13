@@ -281,3 +281,25 @@ container-element,
 #accessibility-menu-tabs {
   pointer-events: auto;
 }
+
+/* Visible keyboard focus for public form fields and custom checkboxes (WCAG 2.4.7).
+   The element selector raises specificity on purpose, so it wins over the
+   focus-visible:outline-none that the shared Input carries (Tailwind emits
+   variant utilities after everything in this file). The date field uses :focus-within because
+   its calendar button holds focus without the field matching :focus-visible.
+   Not used in the admin panel. */
+input.site-focus:focus-visible,
+textarea.site-focus:focus-visible,
+select.site-focus:focus-visible,
+input[type="date"].site-focus:focus-within,
+.peer:focus-visible ~ .site-focus-peer {
+  outline: 2px solid #314020;
+  outline-offset: 2px;
+}
+
+/* Keep room for the outline when focus scrolls a field to the edge of a scroll area
+   (the order dialog's inner scroll would otherwise cut the outline). */
+.site-focus,
+.peer:has(~ .site-focus-peer) {
+  scroll-margin: 10px;
+}

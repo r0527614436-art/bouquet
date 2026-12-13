@@ -356,7 +356,7 @@ const PrivacyPolicy = () => {
                   <input id="name" type="text" value={contactForm.name} onChange={e => setContactForm({
                     ...contactForm,
                     name: e.target.value
-                  })} className="w-full bg-transparent border-0 border-b-2 border-[#314020] text-right px-0 py-1 focus:outline-none focus:border-[#314020] focus:ring-0 font-ploni-aaa font-light text-[#314020]" required />
+                  })} className="w-full bg-transparent border-0 border-b-2 border-[#314020] text-right px-0 py-1 site-focus focus:border-[#314020] font-ploni-aaa font-light text-[#314020]" required />
                 </div>
 
                 <div className="space-y-1 text-right">
@@ -366,7 +366,7 @@ const PrivacyPolicy = () => {
                   <input id="phone" type="tel" value={contactForm.phone} onChange={e => setContactForm({
                     ...contactForm,
                     phone: e.target.value
-                  })} className="w-full bg-transparent border-0 border-b-2 border-[#314020] text-right px-0 py-1 focus:outline-none focus:border-[#314020] focus:ring-0 font-ploni-aaa font-light text-[#314020]" required />
+                  })} className="w-full bg-transparent border-0 border-b-2 border-[#314020] text-right px-0 py-1 site-focus focus:border-[#314020] font-ploni-aaa font-light text-[#314020]" required />
                 </div>
 
                 <div className="space-y-1 text-right">
@@ -376,7 +376,7 @@ const PrivacyPolicy = () => {
                   <input id="email" type="email" value={contactForm.email} onChange={e => setContactForm({
                     ...contactForm,
                     email: e.target.value
-                  })} className="w-full bg-transparent border-0 border-b-2 border-[#314020] text-right px-0 py-1 focus:outline-none focus:border-[#314020] focus:ring-0 font-ploni-aaa font-light text-[#314020]" required />
+                  })} className="w-full bg-transparent border-0 border-b-2 border-[#314020] text-right px-0 py-1 site-focus focus:border-[#314020] font-ploni-aaa font-light text-[#314020]" required />
                 </div>
 
                 <div className="space-y-1 text-right">
@@ -386,7 +386,7 @@ const PrivacyPolicy = () => {
                   <textarea id="message" value={contactForm.message} onChange={e => setContactForm({
                     ...contactForm,
                     message: e.target.value
-                  })} className="w-full bg-transparent border-0 border-b-2 border-[#314020] text-right px-0 py-1 focus:outline-none focus:border-[#314020] focus:ring-0 font-ploni-aaa font-light min-h-[60px] resize-none text-[#314020]" required />
+                  })} className="w-full bg-transparent border-0 border-b-2 border-[#314020] text-right px-0 py-1 site-focus focus:border-[#314020] font-ploni-aaa font-light min-h-[60px] resize-none text-[#314020]" required />
                 </div>
 
                 <button type="submit" className="w-full bg-[#314020] hover:bg-[#314020]/90 text-white font-ploni-aaa font-medium text-lg py-3 rounded-full transition-all duration-300 disabled:opacity-50" disabled={isSubmitting}>

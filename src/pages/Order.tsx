@@ -259,7 +259,7 @@ const Order = () => {
               />
               <label
                 htmlFor="privacy-checkbox-order"
-                className="flex h-4 w-4 cursor-pointer items-center justify-center rounded border-2 border-[#314020] bg-transparent transition-all duration-200 peer-checked:border-[#314020]"
+                className="flex h-4 w-4 cursor-pointer items-center justify-center site-focus-peer rounded border-2 border-[#314020] bg-transparent transition-all duration-200 peer-checked:border-[#314020]"
               >
                 <svg
                   className="h-10 w-10 text-[#314020] transition-transform duration-200 mt-0.5 ml-0.5"

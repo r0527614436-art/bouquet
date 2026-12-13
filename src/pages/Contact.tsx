@@ -210,7 +210,7 @@ const Contact = () => {
                     placeholder="אימייל"
                     value={contactForm.email}
                     onChange={(e) => setContactForm({...contactForm, email: e.target.value})}
-                    className="w-full px-0 py-3 border-0 border-b-2 border-[#314020] bg-transparent outline-none font-ploni-aaa font-light text-[#314020] focus:outline-none focus:border-[#314020] focus:ring-0 text-right transition-colors"
+                    className="w-full px-0 py-3 border-0 border-b-2 border-[#314020] bg-transparent font-ploni-aaa font-light text-[#314020] site-focus focus:border-[#314020] text-right transition-colors"
                   />
                 </div>
                 <div>
@@ -219,7 +219,7 @@ const Contact = () => {
                     placeholder="שם"
                     value={contactForm.name}
                     onChange={(e) => setContactForm({...contactForm, name: e.target.value})}
-                    className="w-full px-0 py-3 border-0 border-b-2 border-[#314020] bg-transparent outline-none font-ploni-aaa font-light text-[#314020] focus:outline-none focus:border-[#314020] focus:ring-0 text-right transition-colors"
+                    className="w-full px-0 py-3 border-0 border-b-2 border-[#314020] bg-transparent font-ploni-aaa font-light text-[#314020] site-focus focus:border-[#314020] text-right transition-colors"
                   />
                 </div>
               </div>
@@ -229,7 +229,7 @@ const Contact = () => {
                   value={contactForm.message}
                   onChange={(e) => setContactForm({...contactForm, message: e.target.value})}
                   rows={4}
-                  className="w-full px-0 py-3 border-0 border-b-2 border-[#314020] bg-transparent outline-none font-ploni-aaa font-light text-[#314020] resize-none focus:outline-none focus:border-[#314020] focus:ring-0 text-right transition-colors"
+                  className="w-full px-0 py-3 border-0 border-b-2 border-[#314020] bg-transparent font-ploni-aaa font-light text-[#314020] resize-none site-focus focus:border-[#314020] text-right transition-colors"
                 />
               </div>
               <div className="flex items-start gap-3 mt-4">
@@ -243,7 +243,7 @@ const Contact = () => {
                   />
                   <label
                     htmlFor="privacy-checkbox"
-                    className="flex h-4 w-4 cursor-pointer items-center justify-center rounded border-2 border-[#314020] bg-transparent transition-all duration-200 peer-checked:border-[#314020]"
+                    className="flex h-4 w-4 cursor-pointer items-center justify-center site-focus-peer rounded border-2 border-[#314020] bg-transparent transition-all duration-200 peer-checked:border-[#314020]"
                   >
                       <svg
                         className="h-10 w-10 text-[#314020] transition-transform duration-200 mt-0.5 ml-0.5"
