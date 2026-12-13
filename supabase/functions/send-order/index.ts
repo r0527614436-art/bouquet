@@ -20,6 +20,27 @@ interface OrderData {
   created_at: string;
 }
 
+const escapeHtml = (value: unknown): string =>
+  String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+const clip = (value: unknown, max: number): string => String(value ?? '').slice(0, max);
+
+const safeImageUrl = (value: unknown): string => {
+  const url = String(value ?? '').trim();
+  return /^https:\/\/[^\s"'<>]+$/i.test(url) ? escapeHtml(url) : '';
+};
+
+const badRequest = (message: string) =>
+  new Response(JSON.stringify({ error: message }), {
+    status: 400,
+    headers: { 'Content-Type': 'application/json', ...corsHeaders },
+  });
+
 const paymentMethodLabels: Record<string, string> = {
   'cash': 'מזומן',
   'bit': 'ביט',
@@ -86,21 +107,35 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
-    const orderData: OrderData = await req.json();
-    const items = JSON.parse(orderData.items);
+    const orderData: OrderData = await req.json().catch(() => null);
+    if (!orderData || typeof orderData !== 'object') return badRequest('Invalid request body');
 
-    console.log('Order received:', {
-      customer: orderData.customer_name,
-      phone: orderData.phone,
-      phone_mechutenet: orderData.phone_mechutenet,
-      date: orderData.event_date,
-      day_of_week: orderData.day_of_week,
-      address: orderData.address,
-      dress_color: orderData.dress_color,
-      payment_method: orderData.payment_method,
-      notes: orderData.notes,
-      itemCount: items.length
-    });
+    let items: any[];
+    try {
+      items = typeof orderData.items === 'string' ? JSON.parse(orderData.items) : orderData.items;
+    } catch {
+      return badRequest('Invalid items');
+    }
+    if (!Array.isArray(items) || items.length === 0 || items.length > 100) return badRequest('Invalid items');
+    if (typeof orderData.customer_name !== 'string' || !orderData.customer_name.trim()) return badRequest('Missing customer name');
+    if (typeof orderData.phone !== 'string' || !orderData.phone.trim()) return badRequest('Missing phone');
+    if (typeof orderData.event_date !== 'string' || !orderData.event_date) return badRequest('Missing event date');
+
+    orderData.customer_name = clip(orderData.customer_name, 100);
+    orderData.phone = clip(orderData.phone, 30);
+    orderData.phone_mechutenet = clip(orderData.phone_mechutenet, 30);
+    orderData.address = clip(orderData.address, 300);
+    orderData.dress_color = clip(orderData.dress_color, 100);
+    orderData.day_of_week = clip(orderData.day_of_week, 30);
+    orderData.payment_method = clip(orderData.payment_method, 30);
+    orderData.notes = clip(orderData.notes, 2000);
+    orderData.event_date = clip(orderData.event_date, 40);
+    orderData.created_at = clip(orderData.created_at, 40);
+    const customerEmail = clip(orderData.email, 255).trim();
+    const customerEmailValid = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(customerEmail);
+
+    // Never log customer details: logs outlive the request.
+    console.log('Order received:', { itemCount: items.length });
 
     // Send to Google Apps Script for Google Calendar integration
     const googleAppsScriptUrl = 'https://script.google.com/macros/s/AKfycbyQJSmftXDBOZOpgY7ZEr4EKn55mUPP2nRv_rdDIbykffOaOTwO-eGOzR71PjgifXqNaw/exec';
@@ -121,7 +156,7 @@ const handler = async (req: Request): Promise<Response> => {
         dress_color: orderData.dress_color || ''
       };
 
-      console.log('Sending to Google Apps Script:', calendarPayload);
+      console.log('Sending order to calendar integration');
       
       const gasResponse = await fetch(googleAppsScriptUrl, {
         method: 'POST',
@@ -132,10 +167,10 @@ const handler = async (req: Request): Promise<Response> => {
       });
 
       if (gasResponse.ok) {
-        const gasResult = await gasResponse.json();
-        console.log('Google Apps Script response:', gasResult);
+        await gasResponse.text();
+        console.log('Calendar integration responded OK');
       } else {
-        console.error('Google Apps Script failed:', await gasResponse.text());
+        console.error('Calendar integration failed with status', gasResponse.status);
       }
     } catch (gasError) {
       console.error('Error sending to Google Apps Script:', gasError);
@@ -143,12 +178,33 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     // Create email content - subject includes customer name
-    const subject = `הזמנה חדשה - ${orderData.customer_name} - בוקט`;
+    const subject = `הזמנה חדשה - ${orderData.customer_name.replace(/[\r\n]+/g, ' ')} - בוקט`;
+
+    // Everything below is placed into HTML emails: use only the escaped copies.
+    const safe = {
+      customer_name: escapeHtml(orderData.customer_name),
+      phone: escapeHtml(orderData.phone),
+      phone_mechutenet: escapeHtml(orderData.phone_mechutenet),
+      address: escapeHtml(orderData.address),
+      dress_color: escapeHtml(orderData.dress_color),
+      day_of_week: escapeHtml(orderData.day_of_week),
+      payment_method: escapeHtml(orderData.payment_method),
+      notes: escapeHtml(orderData.notes).replace(/\r?\n/g, '<br>'),
+      event_date: orderData.event_date,
+      created_at: orderData.created_at,
+    };
+    const safeItems = items.map((item: any) => ({
+      id: encodeURIComponent(clip(item?.id, 100)),
+      title: escapeHtml(clip(item?.title, 200)),
+      quantity: escapeHtml(clip(item?.quantity, 10)),
+      price: escapeHtml(clip(item?.price, 50)),
+      image_url: safeImageUrl(item?.image_url),
+    }));
     
     // Build catalog URL for linking items
     const siteUrl = 'https://bouquet.lovable.app';
     
-    const itemsHtml = items.map((item: any) => `
+    const itemsHtml = safeItems.map((item: any) => `
       <div style="border: 1px solid #e0e0e0; border-radius: 8px; padding: 15px; margin-bottom: 15px; background: #fafafa; direction: rtl; text-align: right;">
         <table style="width: 100%; direction: rtl;">
           <tr>
@@ -191,7 +247,7 @@ const handler = async (req: Request): Promise<Response> => {
       <body>
         <div class="container">
           <div class="header">
-            <h1>הזמנה חדשה - ${orderData.customer_name}</h1>
+            <h1>הזמנה חדשה - ${safe.customer_name}</h1>
           </div>
           <div class="content">
             <!-- 1. Event Details -->
@@ -199,18 +255,18 @@ const handler = async (req: Request): Promise<Response> => {
               <div class="section-title">פרטי האירוע</div>
               <div class="info-row">
                 <span class="label">תאריך האירוע: </span>
-                <span class="value">${new Date(orderData.event_date).toLocaleDateString('he-IL')}</span>
+                <span class="value">${new Date(safe.event_date).toLocaleDateString('he-IL')}</span>
               </div>
-              ${orderData.day_of_week ? `
+              ${safe.day_of_week ? `
               <div class="info-row">
                 <span class="label">יום בשבוע: </span>
-                <span class="value">${orderData.day_of_week}</span>
+                <span class="value">${safe.day_of_week}</span>
               </div>
               ` : ''}
-              ${orderData.dress_color ? `
+              ${safe.dress_color ? `
               <div class="info-row">
                 <span class="label">גוון שמלה: </span>
-                <span class="value">${orderData.dress_color}</span>
+                <span class="value">${safe.dress_color}</span>
               </div>
               ` : ''}
             </div>
@@ -226,54 +282,54 @@ const handler = async (req: Request): Promise<Response> => {
               <div class="section-title">פרטי הלקוח</div>
               <div class="info-row">
                 <span class="label">שם המזמין: </span>
-                <span class="value">${orderData.customer_name}</span>
+                <span class="value">${safe.customer_name}</span>
               </div>
               <div class="info-row">
                 <span class="label">טלפון: </span>
-                <span class="value"><a href="tel:${orderData.phone}" style="color: #314020;">${orderData.phone}</a></span>
+                <span class="value"><a href="tel:${safe.phone}" style="color: #314020;">${safe.phone}</a></span>
               </div>
-              ${orderData.phone_mechutenet ? `
+              ${safe.phone_mechutenet ? `
               <div class="info-row">
                 <span class="label">טלפון מחותנת: </span>
-                <span class="value"><a href="tel:${orderData.phone_mechutenet}" style="color: #314020;">${orderData.phone_mechutenet}</a></span>
+                <span class="value"><a href="tel:${safe.phone_mechutenet}" style="color: #314020;">${safe.phone_mechutenet}</a></span>
               </div>
               ` : ''}
             </div>
 
             <!-- 4. Delivery Address -->
-            ${orderData.address ? `
+            ${safe.address ? `
             <div class="info-box">
               <div class="section-title">כתובת</div>
               <div class="info-row">
                 <span class="label">כתובת למשלוח: </span>
-                <span class="value">${orderData.address}</span>
+                <span class="value">${safe.address}</span>
               </div>
             </div>
             ` : ''}
 
             <!-- 5. Payment Method -->
-            ${orderData.payment_method ? `
+            ${safe.payment_method ? `
             <div class="info-box">
               <div class="section-title">אמצעי תשלום</div>
-              ${items.some((item: any) => item.price) ? `
+              ${safeItems.some((item: any) => item.price) ? `
               <div class="info-row">
                 <span class="label">סכום לתשלום: </span>
-                <span class="value">${items.filter((item: any) => item.price).map((item: any) => item.price).join(', ')}</span>
+                <span class="value">${safeItems.filter((item: any) => item.price).map((item: any) => item.price).join(', ')}</span>
               </div>
               ` : ''}
               <div class="info-row">
                 <span class="label">שיטת תשלום: </span>
-                <span class="value">${paymentMethodLabels[orderData.payment_method] || orderData.payment_method}</span>
+                <span class="value">${paymentMethodLabels[safe.payment_method] || safe.payment_method}</span>
               </div>
             </div>
             ` : ''}
 
             <!-- 6. Notes -->
-            ${orderData.notes ? `
+            ${safe.notes ? `
             <div class="info-box">
               <div class="section-title">הערות</div>
               <div style="padding: 10px 0; color: #314020;">
-                ${orderData.notes}
+                ${safe.notes}
               </div>
             </div>
             ` : ''}
@@ -283,7 +339,7 @@ const handler = async (req: Request): Promise<Response> => {
               <div class="section-title">פרטי הזמנה</div>
               <div class="info-row">
                 <span class="label">תאריך הזמנה: </span>
-                <span class="value">${new Date(orderData.created_at).toLocaleDateString('he-IL')} ${new Date(orderData.created_at).toLocaleTimeString('he-IL')}</span>
+                <span class="value">${new Date(safe.created_at).toLocaleDateString('he-IL')} ${new Date(safe.created_at).toLocaleTimeString('he-IL')}</span>
               </div>
             </div>
           </div>
@@ -297,8 +353,8 @@ const handler = async (req: Request): Promise<Response> => {
     console.log('Admin email sent successfully:', emailResponse);
 
     // Send confirmation email to customer if email provided
-    if (orderData.email) {
-      console.log('Sending customer confirmation email to:', orderData.email);
+    if (customerEmailValid) {
+      console.log('Sending customer confirmation email');
       
       // Payment method explanations
       const paymentMethodDetails: Record<string, string> = {
@@ -353,14 +409,14 @@ const handler = async (req: Request): Promise<Response> => {
             </div>
             <div class="content">
               <div class="thank-you">
-                <h2>תודה על הזמנתך, ${orderData.customer_name}!</h2>
+                <h2>תודה על הזמנתך, ${safe.customer_name}!</h2>
                 <p>הזמנתך התקבלה בהצלחה וניצור איתך קשר בהקדם</p>
               </div>
               
               <!-- 1. Ordered Items -->
               <div class="items-section">
                 <div class="section-title">הפריטים שהזמנת</div>
-                ${items.map((item: any) => `
+                ${safeItems.map((item: any) => `
                   <div class="item-card">
                     <table style="width: 100%; direction: rtl;">
                       <tr>
@@ -382,28 +438,28 @@ const handler = async (req: Request): Promise<Response> => {
                 <div class="section-title">פרטי האירוע</div>
                 <div class="info-row">
                   <span class="label">תאריך האירוע: </span>
-                  <span class="value">${new Date(orderData.event_date).toLocaleDateString('he-IL')}</span>
+                  <span class="value">${new Date(safe.event_date).toLocaleDateString('he-IL')}</span>
                 </div>
-                ${orderData.day_of_week ? `
+                ${safe.day_of_week ? `
                 <div class="info-row">
                   <span class="label">יום בשבוע: </span>
-                  <span class="value">${orderData.day_of_week}</span>
+                  <span class="value">${safe.day_of_week}</span>
                 </div>
                 ` : ''}
-                ${orderData.dress_color ? `
+                ${safe.dress_color ? `
                 <div class="info-row">
                   <span class="label">גוון שמלה: </span>
-                  <span class="value">${orderData.dress_color}</span>
+                  <span class="value">${safe.dress_color}</span>
                 </div>
                 ` : ''}
               </div>
               
               <!-- 3. Address -->
-              ${orderData.address ? `
+              ${safe.address ? `
               <div class="info-box">
                 <div class="section-title">כתובת</div>
                 <div class="info-row">
-                  <span class="value">${orderData.address}</span>
+                  <span class="value">${safe.address}</span>
                 </div>
               </div>
               ` : ''}
@@ -413,34 +469,34 @@ const handler = async (req: Request): Promise<Response> => {
                 <div class="section-title">פרטי הלקוח</div>
                 <div class="info-row">
                   <span class="label">שם: </span>
-                  <span class="value">${orderData.customer_name}</span>
+                  <span class="value">${safe.customer_name}</span>
                 </div>
                 <div class="info-row">
                   <span class="label">טלפון: </span>
-                  <span class="value">${orderData.phone}</span>
+                  <span class="value">${safe.phone}</span>
                 </div>
-                ${orderData.phone_mechutenet ? `
+                ${safe.phone_mechutenet ? `
                 <div class="info-row">
                   <span class="label">טלפון מחותנת: </span>
-                  <span class="value">${orderData.phone_mechutenet}</span>
+                  <span class="value">${safe.phone_mechutenet}</span>
                 </div>
                 ` : ''}
               </div>
               
               <!-- 5. Payment Method with Explanation -->
-              ${orderData.payment_method ? `
+              ${safe.payment_method ? `
               <div class="info-box">
                 <div class="section-title">אמצעי תשלום</div>
-                ${items.some((item: any) => item.price) ? `
+                ${safeItems.some((item: any) => item.price) ? `
                 <div class="info-row">
                   <span class="label">סכום לתשלום: </span>
-                  <span class="value">${items.filter((item: any) => item.price).map((item: any) => item.price).join(', ')}</span>
+                  <span class="value">${safeItems.filter((item: any) => item.price).map((item: any) => item.price).join(', ')}</span>
                 </div>
                 ` : ''}
                 <div class="info-row">
                   <span class="label">שיטת תשלום: </span>
-                  <span class="value">${paymentMethodLabels[orderData.payment_method] || orderData.payment_method}</span>
-                  <span class="payment-detail">${paymentMethodDetails[orderData.payment_method] || ''}</span>
+                  <span class="value">${paymentMethodLabels[safe.payment_method] || safe.payment_method}</span>
+                  <span class="payment-detail">${paymentMethodDetails[safe.payment_method] || ''}</span>
                 </div>
               </div>
               ` : ''}
@@ -465,7 +521,7 @@ const handler = async (req: Request): Promise<Response> => {
       `;
       
       try {
-        const customerEmailResponse = await sendEmailToCustomer(orderData.email, 'אישור הזמנה - בוקט עיצוב אירועים', customerEmailContent);
+        const customerEmailResponse = await sendEmailToCustomer(customerEmail, 'אישור הזמנה - בוקט עיצוב אירועים', customerEmailContent);
         console.log('Customer confirmation email sent successfully:', customerEmailResponse);
       } catch (customerEmailError) {
         console.error('Failed to send customer email, but admin email was sent:', customerEmailError);
@@ -482,7 +538,7 @@ const handler = async (req: Request): Promise<Response> => {
   } catch (error: any) {
     console.error('Error in send-order function:', error);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: 'שגיאה בשליחת ההזמנה' }),
       {
         status: 500,
         headers: { 'Content-Type': 'application/json', ...corsHeaders },

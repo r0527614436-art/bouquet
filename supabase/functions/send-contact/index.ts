@@ -9,6 +9,20 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
+const escapeHtml = (value: unknown): string =>
+  String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+const jsonError = (message: string, status: number) =>
+  new Response(JSON.stringify({ error: message }), {
+    status,
+    headers: { "Content-Type": "application/json", ...corsHeaders },
+  });
+
 interface ContactRequest {
   name: string;
   phone?: string;
@@ -23,15 +37,28 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
-    const { name, phone, email, message }: ContactRequest = await req.json();
+    const body: Partial<ContactRequest> | null = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") return jsonError("בקשה לא תקינה", 400);
 
-    console.log("Received contact form submission:", { name, phone, email, message: message.substring(0, 50) + "..." });
+    const rawName = typeof body.name === "string" ? body.name.trim() : "";
+    const rawPhone = typeof body.phone === "string" ? body.phone.trim() : "";
+    const rawEmail = typeof body.email === "string" ? body.email.trim() : "";
+    const rawMessage = typeof body.message === "string" ? body.message.trim() : "";
 
-    // Validate required fields
-    if (!name || !email || !message) {
-      console.error("Missing required fields");
-      throw new Error("שדות חובה חסרים");
+    // Never log the submitted details: logs outlive the request.
+    console.log("Received contact form submission");
+
+    if (!rawName || !rawEmail || !rawMessage) return jsonError("שדות חובה חסרים", 400);
+    if (rawName.length > 100 || rawPhone.length > 30 || rawEmail.length > 255 || rawMessage.length > 5000) {
+      return jsonError("אחד השדות ארוך מדי", 400);
     }
+    if (!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(rawEmail)) return jsonError("כתובת מייל לא תקינה", 400);
+
+    // Only the escaped copies go into the HTML email.
+    const name = escapeHtml(rawName);
+    const phone = escapeHtml(rawPhone);
+    const email = escapeHtml(rawEmail);
+    const message = escapeHtml(rawMessage);
 
     const emailHtml = `
       <!DOCTYPE html>
@@ -87,11 +114,11 @@ const handler = async (req: Request): Promise<Response> => {
     const emailResponse = await resend.emails.send({
       from: "בוקט - טופס יצירת קשר <onboarding@resend.dev>",
       to: ["r0527614436@gmail.com"],
-      subject: `הודעה חדשה מטופס יצירת קשר - ${name}`,
+      subject: `הודעה חדשה מטופס יצירת קשר - ${rawName.replace(/[\r\n]+/g, " ")}`,
       html: emailHtml,
     });
 
-    console.log("Email sent successfully:", emailResponse);
+    console.log("Email sent successfully");
 
     return new Response(JSON.stringify({ success: true, data: emailResponse }), {
       status: 200,
@@ -103,7 +130,7 @@ const handler = async (req: Request): Promise<Response> => {
   } catch (error: any) {
     console.error("Error in send-contact function:", error);
     return new Response(
-      JSON.stringify({ error: error.message || "שגיאה בשליחת ההודעה" }),
+      JSON.stringify({ error: "שגיאה בשליחת ההודעה" }),
       {
         status: 500,
         headers: { "Content-Type": "application/json", ...corsHeaders },

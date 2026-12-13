@@ -3,8 +3,16 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
+    "authorization, x-client-info, apikey, content-type, x-cron-secret",
 };
+
+const escapeHtml = (value: unknown): string =>
+  String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 
 const handler = async (req: Request): Promise<Response> => {
   console.log("Starting maintenance order function...");
@@ -20,6 +28,28 @@ const handler = async (req: Request): Promise<Response> => {
     const resendApiKey = Deno.env.get("RESEND_API_KEY");
     if (!supabaseUrl || !supabaseServiceKey || !resendApiKey) {
       throw new Error("Missing environment variables");
+    }
+
+    // Only the scheduler may trigger this email: it sends a secret kept in the
+    // database vault, checked here through a service-role-only function.
+    const cronSecret = req.headers.get("x-cron-secret") ?? "";
+    const verifyRes = cronSecret
+      ? await fetch(`${supabaseUrl}/rest/v1/rpc/verify_maintenance_cron_secret`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${supabaseServiceKey}`,
+            apikey: supabaseServiceKey,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ _secret: cronSecret }),
+        })
+      : null;
+    const authorized = verifyRes?.ok ? (await verifyRes.json()) === true : false;
+    if (!authorized) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
     }
 
     const fetchWithAuth = (url: string) =>
@@ -67,8 +97,8 @@ const handler = async (req: Request): Promise<Response> => {
           <h2>פריטים בהזמנה:</h2>
           ${(maintenanceItems || []).map((item: any) => `
             <div style="border-bottom: 1px solid #f3f4f6; padding: 10px 0;">
-              <h3 style="color: #374151; margin: 5px 0;">${item.title}</h3>
-              <p style="color: #6b7280; margin: 5px 0;">כמות: ${item.quantity}</p>
+              <h3 style="color: #374151; margin: 5px 0;">${escapeHtml(item.title)}</h3>
+              <p style="color: #6b7280; margin: 5px 0;">כמות: ${escapeHtml(item.quantity)}</p>
             </div>
           `).join('')}
         </div>
@@ -106,7 +136,6 @@ const handler = async (req: Request): Promise<Response> => {
         success: true,
         message: "Maintenance order sent successfully",
         itemCount: maintenanceItems.length,
-        emailResponse,
       }),
       {
         status: 200,
@@ -120,7 +149,7 @@ const handler = async (req: Request): Promise<Response> => {
     console.error("Error in send-maintenance-order function:", error);
     return new Response(
       JSON.stringify({
-        error: error.message,
+        error: "Internal error",
         details: "Failed to send maintenance order",
       }),
       {

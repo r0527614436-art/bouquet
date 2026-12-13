@@ -255,6 +255,10 @@ export type Database = {
         Args: { item_id: string; new_order: number }
         Returns: undefined
       }
+      verify_maintenance_cron_secret: {
+        Args: { _secret: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

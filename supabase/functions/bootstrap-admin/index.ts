@@ -70,18 +70,15 @@ serve(async (req: Request) => {
       return jsonResponse({ success: false, error: "הסיסמה חייבת להכיל לפחות 6 תווים" }, 400);
     }
 
-    const { data: settings, error: settingsError } = await adminClient
-      .from("admin_settings")
-      .select("password")
-      .eq("id", 1)
-      .single();
-
-    if (settingsError || !settings) {
-      console.error("Failed to read admin_settings:", settingsError);
-      return jsonResponse({ success: false, error: "שגיאה באימות סיסמת הפאנל" }, 500);
+    // The setup password lives only in the ADMIN_PASSWORD server secret,
+    // never in source code or in a database row.
+    const setupPassword = Deno.env.get("ADMIN_PASSWORD") ?? "";
+    if (setupPassword.length < 8) {
+      console.error("ADMIN_PASSWORD secret is missing or too short");
+      return jsonResponse({ success: false, error: "הגדרת חשבון מנהל אינה זמינה" }, 403);
     }
 
-    if (currentPassword !== settings.password) {
+    if (currentPassword !== setupPassword) {
       return jsonResponse({ success: false, error: "סיסמת הפאנל הנוכחית שגויה" }, 401);
     }
 
@@ -94,7 +91,7 @@ serve(async (req: Request) => {
     if (createError || !created?.user) {
       console.error("Failed to create admin user:", createError);
       return jsonResponse(
-        { success: false, error: createError?.message || "שגיאה ביצירת חשבון המנהל" },
+        { success: false, error: "שגיאה ביצירת חשבון המנהל" },
         400,
       );
     }

@@ -3,12 +3,6 @@ project_id = "iwxzivzomvjocjbcsafb"
 [functions.send-maintenance-order]
 verify_jwt = false
 
-[functions.verify-admin-password]
-verify_jwt = false
-
-[functions.update-admin-password]
-verify_jwt = false
-
 [functions.send-order]
 verify_jwt = false
 
