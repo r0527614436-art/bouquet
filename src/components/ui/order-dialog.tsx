@@ -199,6 +199,8 @@ export const OrderDialog: React.FC<OrderDialogProps> = ({ isOpen, onClose, item 
                   <Input
                     type="text"
                     placeholder="שם פרטי"
+                    aria-label="שם פרטי"
+                    aria-required="true"
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
                     className="text-right border-0 bg-transparent site-focus focus-visible:ring-0 focus-visible:ring-offset-0 py-2 h-10 text-base font-ploni-aaa placeholder:text-[#314020]/70"
@@ -209,6 +211,8 @@ export const OrderDialog: React.FC<OrderDialogProps> = ({ isOpen, onClose, item 
                   <Input
                     type="text"
                     placeholder="שם משפחה"
+                    aria-label="שם משפחה"
+                    aria-required="true"
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
                     className="text-right border-0 bg-transparent site-focus focus-visible:ring-0 focus-visible:ring-offset-0 py-2 h-10 text-base font-ploni-aaa placeholder:text-[#314020]/70"
@@ -223,6 +227,8 @@ export const OrderDialog: React.FC<OrderDialogProps> = ({ isOpen, onClose, item 
                   <Input
                     type="tel"
                     placeholder="פלאפון זמין ביום האירוע:"
+                    aria-label="פלאפון זמין ביום האירוע:"
+                    aria-required="true"
                     value={phoneEvent}
                     onChange={(e) => setPhoneEvent(e.target.value)}
                     className="text-right border-0 bg-transparent site-focus focus-visible:ring-0 focus-visible:ring-offset-0 py-2 h-10 text-base font-ploni-aaa placeholder:text-[#314020]/70"
@@ -233,6 +239,9 @@ export const OrderDialog: React.FC<OrderDialogProps> = ({ isOpen, onClose, item 
                   <Input
                     type="tel"
                     placeholder="פלאפון מחותנת:"
+                    aria-label="פלאפון מחותנת:"
+                    aria-required="false"
+                    aria-description="שדה אופציונלי"
                     value={phoneMechuteNet}
                     onChange={(e) => setPhoneMechuteNet(e.target.value)}
                     className="text-right border-0 bg-transparent site-focus focus-visible:ring-0 focus-visible:ring-offset-0 py-2 h-10 text-base font-ploni-aaa placeholder:text-[#314020]/70"
@@ -245,6 +254,9 @@ export const OrderDialog: React.FC<OrderDialogProps> = ({ isOpen, onClose, item 
                 <Input
                   type="email"
                   placeholder="אימייל (לקבלת אישור הזמנה):"
+                  aria-label="אימייל (לקבלת אישור הזמנה):"
+                  aria-required="false"
+                  aria-description="שדה אופציונלי"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="text-right border-0 bg-transparent site-focus focus-visible:ring-0 focus-visible:ring-offset-0 py-2 h-10 text-base font-ploni-aaa placeholder:text-[#314020]/70"
@@ -258,6 +270,9 @@ export const OrderDialog: React.FC<OrderDialogProps> = ({ isOpen, onClose, item 
                   <Input
                     type="date"
                     placeholder="תאריך האירוע:"
+                    aria-label="תאריך האירוע:"
+                    aria-required="true"
+                    aria-description="שדה חובה"
                     value={eventDate}
                     onChange={(e) => setEventDate(e.target.value)}
                     className="text-right border-0 bg-transparent site-focus focus-visible:ring-0 focus-visible:ring-offset-0 py-2 h-10 text-base font-ploni-aaa placeholder:text-[#314020]/70"
@@ -268,6 +283,9 @@ export const OrderDialog: React.FC<OrderDialogProps> = ({ isOpen, onClose, item 
                   <Input
                     type="text"
                     placeholder="יום בשבוע:"
+                    aria-label="יום בשבוע:"
+                    aria-required="false"
+                    aria-description="שדה אופציונלי"
                     value={dayOfWeek}
                     onChange={(e) => setDayOfWeek(e.target.value)}
                     className="text-right border-0 bg-transparent site-focus focus-visible:ring-0 focus-visible:ring-offset-0 py-2 h-10 text-base font-ploni-aaa placeholder:text-[#314020]/70"
@@ -284,6 +302,9 @@ export const OrderDialog: React.FC<OrderDialogProps> = ({ isOpen, onClose, item 
                   <Input
                     type="text"
                     placeholder="עיר:"
+                    aria-label="עיר:"
+                    aria-required="false"
+                    aria-description="שדה אופציונלי"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                     className="text-right border-0 bg-transparent site-focus focus-visible:ring-0 focus-visible:ring-offset-0 py-2 h-10 text-base font-ploni-aaa placeholder:text-[#314020]/70"
@@ -293,6 +314,9 @@ export const OrderDialog: React.FC<OrderDialogProps> = ({ isOpen, onClose, item 
                   <Input
                     type="text"
                     placeholder="רחוב:"
+                    aria-label="רחוב:"
+                    aria-required="false"
+                    aria-description="שדה אופציונלי"
                     value={street}
                     onChange={(e) => setStreet(e.target.value)}
                     className="text-right border-0 bg-transparent site-focus focus-visible:ring-0 focus-visible:ring-offset-0 py-2 h-10 text-base font-ploni-aaa placeholder:text-[#314020]/70"
@@ -306,6 +330,9 @@ export const OrderDialog: React.FC<OrderDialogProps> = ({ isOpen, onClose, item 
                   <Input
                     type="text"
                     placeholder="בנין:"
+                    aria-label="בנין:"
+                    aria-required="false"
+                    aria-description="שדה אופציונלי"
                     value={building}
                     onChange={(e) => setBuilding(e.target.value)}
                     className="text-right border-0 bg-transparent site-focus focus-visible:ring-0 focus-visible:ring-offset-0 py-2 h-10 text-base font-ploni-aaa placeholder:text-[#314020]/70"
@@ -315,6 +342,9 @@ export const OrderDialog: React.FC<OrderDialogProps> = ({ isOpen, onClose, item 
                   <Input
                     type="text"
                     placeholder="כניסה (אופציונלי):"
+                    aria-label="כניסה (אופציונלי):"
+                    aria-required="false"
+                    aria-description="שדה אופציונלי"
                     value={entrance}
                     onChange={(e) => setEntrance(e.target.value)}
                     className="text-right border-0 bg-transparent site-focus focus-visible:ring-0 focus-visible:ring-offset-0 py-2 h-10 text-base font-ploni-aaa placeholder:text-[#314020]/70"
@@ -324,6 +354,9 @@ export const OrderDialog: React.FC<OrderDialogProps> = ({ isOpen, onClose, item 
                   <Input
                     type="text"
                     placeholder="קומה:"
+                    aria-label="קומה:"
+                    aria-required="false"
+                    aria-description="שדה אופציונלי"
                     value={floor}
                     onChange={(e) => setFloor(e.target.value)}
                     className="text-right border-0 bg-transparent site-focus focus-visible:ring-0 focus-visible:ring-offset-0 py-2 h-10 text-base font-ploni-aaa placeholder:text-[#314020]/70"
@@ -337,6 +370,9 @@ export const OrderDialog: React.FC<OrderDialogProps> = ({ isOpen, onClose, item 
                 <Input
                   type="text"
                   placeholder="גוון שמלה:"
+                  aria-label="גוון שמלה:"
+                  aria-required="false"
+                  aria-description="שדה אופציונלי"
                   value={dressColor}
                   onChange={(e) => setDressColor(e.target.value)}
                   className="text-right border-0 bg-transparent site-focus focus-visible:ring-0 focus-visible:ring-offset-0 py-2 h-10 text-base font-ploni-aaa placeholder:text-[#314020]/70"
@@ -348,6 +384,9 @@ export const OrderDialog: React.FC<OrderDialogProps> = ({ isOpen, onClose, item 
                 <Input
                   type="text"
                   placeholder="הערות (לא חובה):"
+                  aria-label="הערות (לא חובה):"
+                  aria-required="false"
+                  aria-description="שדה אופציונלי"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   className="text-right border-0 bg-transparent site-focus focus-visible:ring-0 focus-visible:ring-offset-0 py-2 h-10 text-base font-ploni-aaa placeholder:text-[#314020]/70"
@@ -357,9 +396,10 @@ export const OrderDialog: React.FC<OrderDialogProps> = ({ isOpen, onClose, item 
               {/* Payment Method */}
               <div className="pt-2">
                 <p className="text-right font-synopsis text-[#314020] mb-3 text-base">אמצעי תשלום:</p>
-                <div className="flex gap-3 justify-end flex-wrap">
+                <div role="group" aria-label="אמצעי תשלום, חובה" className="flex gap-3 justify-end flex-wrap">
                   <button
                     type="button"
+                    aria-pressed={paymentMethod === 'transfer'}
                     onClick={() => setPaymentMethod('transfer')}
                     className={`px-5 md:px-8 py-2 rounded-full border-2 font-synopsis transition-all text-base ${
                       paymentMethod === 'transfer' 
@@ -371,6 +411,7 @@ export const OrderDialog: React.FC<OrderDialogProps> = ({ isOpen, onClose, item 
                   </button>
                   <button
                     type="button"
+                    aria-pressed={paymentMethod === 'credit'}
                     onClick={() => setPaymentMethod('credit')}
                     className={`px-5 md:px-8 py-2 rounded-full border-2 font-synopsis transition-all text-base ${
                       paymentMethod === 'credit' 
@@ -382,6 +423,7 @@ export const OrderDialog: React.FC<OrderDialogProps> = ({ isOpen, onClose, item 
                   </button>
                   <button
                     type="button"
+                    aria-pressed={paymentMethod === 'bit'}
                     onClick={() => setPaymentMethod('bit')}
                     className={`px-5 md:px-8 py-2 rounded-full border-2 font-synopsis transition-all text-base ${
                       paymentMethod === 'bit' 
@@ -393,6 +435,7 @@ export const OrderDialog: React.FC<OrderDialogProps> = ({ isOpen, onClose, item 
                   </button>
                   <button
                     type="button"
+                    aria-pressed={paymentMethod === 'cash'}
                     onClick={() => setPaymentMethod('cash')}
                     className={`px-5 md:px-8 py-2 rounded-full border-2 font-synopsis transition-all text-base ${
                       paymentMethod === 'cash' 
@@ -431,6 +474,8 @@ export const OrderDialog: React.FC<OrderDialogProps> = ({ isOpen, onClose, item 
                       <input
                         type="checkbox"
                         id="privacy-checkbox-order-dialog"
+                        aria-required="true"
+                        aria-labelledby="order-dialog-privacy-text"
                         checked={privacyAccepted}
                         onChange={(e) => setPrivacyAccepted(e.target.checked)}
                         className="peer sr-only"
@@ -453,7 +498,7 @@ export const OrderDialog: React.FC<OrderDialogProps> = ({ isOpen, onClose, item 
                         </svg>
                       </label>
                     </div>
-                    <span className="text-xs md:text-sm text-gray-600 cursor-pointer text-right">
+                    <span id="order-dialog-privacy-text" className="text-xs md:text-sm text-gray-600 cursor-pointer text-right">
                       קראתי ואני מאשר/ת את <a onClick={(e) => e.stopPropagation()} href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-[#314020] hover:underline">תנאי השימוש ומדיניות הפרטיות</a>
                     </span>
                   </div>

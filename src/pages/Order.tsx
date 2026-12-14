@@ -172,6 +172,7 @@ const Order = () => {
             <Label htmlFor="name" className="font-ploni-aaa text-[#314020]">שם מלא *</Label>
             <Input
               id="name"
+              aria-required="true"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="שם מלא"
@@ -185,6 +186,7 @@ const Order = () => {
             <Label htmlFor="phone" className="font-ploni-aaa text-[#314020]">טלפון *</Label>
             <Input
               id="phone"
+              aria-required="true"
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
@@ -199,6 +201,8 @@ const Order = () => {
             <Label htmlFor="email" className="font-ploni-aaa text-[#314020]">אימייל (לקבלת אישור הזמנה)</Label>
             <Input
               id="email"
+              aria-required="false"
+              aria-description="שדה אופציונלי"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -210,18 +214,22 @@ const Order = () => {
 
           {/* Event Date */}
           <div className="space-y-2">
-            <Label className="font-ploni-aaa text-[#314020]">תאריך האירוע *</Label>
+            <Label id="order-event-date-label" htmlFor="order-event-date" className="font-ploni-aaa text-[#314020]">תאריך האירוע *</Label>
+            <span id="order-event-date-required" className="sr-only">שדה חובה</span>
             <Popover>
               <PopoverTrigger asChild>
                 <Button
                   variant="outline"
+                  id="order-event-date"
+                  aria-labelledby="order-event-date-label"
+                  aria-describedby="order-event-date-value order-event-date-required"
                   className={cn(
                     "w-full justify-start text-right font-ploni-aaa border-[#314020]/30 rounded-lg",
                     !eventDate && "text-muted-foreground"
                   )}
                 >
                   <Calendar className="ml-2 h-4 w-4" />
-                  {eventDate ? format(eventDate, "PPP", { locale: he }) : "בחרו תאריך"}
+                  <span id="order-event-date-value">{eventDate ? format(eventDate, "PPP", { locale: he }) : "בחרו תאריך"}</span>
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0 bg-white z-50" align="start">
@@ -241,6 +249,8 @@ const Order = () => {
             <Label htmlFor="notes" className="font-ploni-aaa text-[#314020]">הערות</Label>
             <Textarea
               id="notes"
+              aria-required="false"
+              aria-description="שדה אופציונלי"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="הערות נוספות להזמנה (לא חובה)"
@@ -253,6 +263,8 @@ const Order = () => {
               <input
                 type="checkbox"
                 id="privacy-checkbox-order"
+                aria-required="true"
+                aria-labelledby="order-privacy-text"
                 checked={privacyAccepted}
                 onChange={(e) => setPrivacyAccepted(e.target.checked)}
                 className="peer sr-only"
@@ -275,7 +287,7 @@ const Order = () => {
                 </svg>
               </label>
             </div>
-            <label htmlFor="privacy-checkbox-order" className="text-sm text-gray-600 font-ploni-aaa cursor-pointer text-right">
+            <label id="order-privacy-text" htmlFor="privacy-checkbox-order" className="text-sm text-gray-600 font-ploni-aaa cursor-pointer text-right">
               קראתי ואני מסכימ/ה ל<Link to="/privacy-policy" className="text-[#314020] hover:underline">מדיניות הפרטיות</Link>
             </label>
           </div>

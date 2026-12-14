@@ -208,6 +208,8 @@ const Contact = () => {
                   <input
                     type="email"
                     placeholder="אימייל"
+                    aria-label="אימייל"
+                    aria-required="true"
                     value={contactForm.email}
                     onChange={(e) => setContactForm({...contactForm, email: e.target.value})}
                     className="w-full px-0 py-3 border-0 border-b-2 border-[#314020] bg-transparent font-ploni-aaa font-light text-[#314020] site-focus focus:border-[#314020] text-right transition-colors"
@@ -217,6 +219,8 @@ const Contact = () => {
                   <input
                     type="text"
                     placeholder="שם"
+                    aria-label="שם"
+                    aria-required="true"
                     value={contactForm.name}
                     onChange={(e) => setContactForm({...contactForm, name: e.target.value})}
                     className="w-full px-0 py-3 border-0 border-b-2 border-[#314020] bg-transparent font-ploni-aaa font-light text-[#314020] site-focus focus:border-[#314020] text-right transition-colors"
@@ -226,6 +230,8 @@ const Contact = () => {
               <div>
                 <textarea
                   placeholder="מה אנחנו יכולים לעזור לך?"
+                  aria-label="מה אנחנו יכולים לעזור לך?"
+                  aria-required="true"
                   value={contactForm.message}
                   onChange={(e) => setContactForm({...contactForm, message: e.target.value})}
                   rows={4}
@@ -237,6 +243,8 @@ const Contact = () => {
                   <input
                     type="checkbox"
                     id="privacy-checkbox"
+                    aria-required="true"
+                    aria-labelledby="contact-privacy-text"
                     checked={privacyAccepted}
                     onChange={(e) => setPrivacyAccepted(e.target.checked)}
                     className="peer sr-only"
@@ -259,7 +267,7 @@ const Contact = () => {
                     </svg>
                   </label>
                 </div>
-                <label htmlFor="privacy-checkbox" className="text-sm text-gray-600 font-ploni-aaa cursor-pointer text-right">
+                <label id="contact-privacy-text" htmlFor="privacy-checkbox" className="text-sm text-gray-600 font-ploni-aaa cursor-pointer text-right">
                   קראתי ואני מסכימ/ה ל<Link to="/privacy-policy" className="text-[#314020] hover:underline">מדיניות הפרטיות</Link>
                 </label>
               </div>

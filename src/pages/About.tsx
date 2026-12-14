@@ -351,40 +351,40 @@ const About = () => {
             <div className="w-full md:w-1/2">
               <form onSubmit={handleContactSubmit} className="space-y-4 p-8">
                 <div className="space-y-1 text-right">
-                  <label htmlFor="name" className="block text-sm font-ploni-aaa font-medium text-[#314020]">
+                  <label htmlFor="about-contact-name" className="block text-sm font-ploni-aaa font-medium text-[#314020]">
                     שם מלא
                   </label>
-                  <input id="name" type="text" value={contactForm.name} onChange={e => setContactForm({
+                  <input id="about-contact-name" aria-required="true" type="text" value={contactForm.name} onChange={e => setContactForm({
                   ...contactForm,
                   name: e.target.value
                 })} className="w-full bg-transparent border-0 border-b-2 border-[#314020] text-right px-0 py-1 site-focus focus:border-[#314020] font-ploni-aaa font-light text-[#314020]" required />
                 </div>
 
                 <div className="space-y-1 text-right">
-                  <label htmlFor="phone" className="block text-sm font-ploni-aaa font-medium text-[#314020]">
+                  <label htmlFor="about-contact-phone" className="block text-sm font-ploni-aaa font-medium text-[#314020]">
                     טלפון
                   </label>
-                  <input id="phone" type="tel" value={contactForm.phone} onChange={e => setContactForm({
+                  <input id="about-contact-phone" aria-required="true" type="tel" value={contactForm.phone} onChange={e => setContactForm({
                   ...contactForm,
                   phone: e.target.value
                 })} className="w-full bg-transparent border-0 border-b-2 border-[#314020] text-right px-0 py-1 site-focus focus:border-[#314020] font-ploni-aaa font-light text-[#314020]" required />
                 </div>
 
                 <div className="space-y-1 text-right">
-                  <label htmlFor="email" className="block text-sm font-ploni-aaa font-medium text-[#314020]">
+                  <label htmlFor="about-contact-email" className="block text-sm font-ploni-aaa font-medium text-[#314020]">
                     אימייל
                   </label>
-                  <input id="email" type="email" value={contactForm.email} onChange={e => setContactForm({
+                  <input id="about-contact-email" aria-required="true" type="email" value={contactForm.email} onChange={e => setContactForm({
                   ...contactForm,
                   email: e.target.value
                 })} className="w-full bg-transparent border-0 border-b-2 border-[#314020] text-right px-0 py-1 site-focus focus:border-[#314020] font-ploni-aaa font-light text-[#314020]" required />
                 </div>
 
                 <div className="space-y-1 text-right">
-                  <label htmlFor="message" className="block text-sm font-ploni-aaa font-medium text-[#314020]">
+                  <label htmlFor="about-contact-message" className="block text-sm font-ploni-aaa font-medium text-[#314020]">
                     הודעה
                   </label>
-                  <textarea id="message" value={contactForm.message} onChange={e => setContactForm({
+                  <textarea id="about-contact-message" aria-required="true" value={contactForm.message} onChange={e => setContactForm({
                   ...contactForm,
                   message: e.target.value
                 })} className="w-full bg-transparent border-0 border-b-2 border-[#314020] text-right px-0 py-1 site-focus focus:border-[#314020] font-ploni-aaa font-light min-h-[60px] resize-none text-[#314020]" required />
@@ -395,6 +395,8 @@ const About = () => {
                     <input
                       type="checkbox"
                       id="privacy-checkbox-about"
+                      aria-required="true"
+                      aria-labelledby="privacy-checkbox-about-text"
                       checked={privacyAccepted}
                       onChange={(e) => setPrivacyAccepted(e.target.checked)}
                       className="peer sr-only"
@@ -417,7 +419,7 @@ const About = () => {
                       </svg>
                     </label>
                   </div>
-                  <label htmlFor="privacy-checkbox-about" className="text-sm text-gray-600 font-ploni-aaa cursor-pointer text-right">
+                  <label id="privacy-checkbox-about-text" htmlFor="privacy-checkbox-about" className="text-sm text-gray-600 font-ploni-aaa cursor-pointer text-right">
                     קראתי ואני מסכימ/ה ל<Link to="/privacy-policy" className="text-[#314020] hover:underline">מדיניות הפרטיות</Link>
                   </label>
                 </div>
